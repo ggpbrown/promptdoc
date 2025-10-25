@@ -2,7 +2,7 @@
   import { marked } from 'marked';
   import { writable } from 'svelte/store';
 
-  let markdown = '# Welcome to PromptDoc!';
+ let markdown = '';
   const fontSizes = {
     sm: '1rem',
     base: '1.2rem',
@@ -12,9 +12,10 @@
 
   $: htmlPreview = marked(markdown);
 
-  function copyMarkdown() {
-    navigator.clipboard.writeText(markdown);
-  }
+  function copyAndClearMarkdown() {
+  navigator.clipboard.writeText(markdown);
+  markdown = '';
+}
 
   function setFontSize(size) {
     fontSize = size;
@@ -171,7 +172,9 @@
         style="font-size: {fontSizes[fontSize]};"
         placeholder="Start writing your prompt here using Markdown..."
       ></textarea>
-      <button class="copy-button" on:click={copyMarkdown} type="button">📋 Copy Markdown</button>
+      <button class="copy-button" on:click={copyAndClearMarkdown} type="button">
+  📋 Copy & Clear
+</button>
     </div>
 
     <div style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
