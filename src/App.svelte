@@ -1,193 +1,215 @@
 <script>
   import { marked } from 'marked';
-  import { writable } from 'svelte/store';
 
- let markdown = '';
-  const fontSizes = {
-    sm: '1rem',
-    base: '1.2rem',
-    lg: '1.3rem',
-  };
-  let fontSize = 'base';
+  let markdownInput = "";
+  let showPreview = true;
+  let fontSize = 'medium';
 
-  $: htmlPreview = marked(markdown);
-
-  function copyAndClearMarkdown() {
-  navigator.clipboard.writeText(markdown);
-  markdown = '';
-}
-
-  function setFontSize(size) {
-    fontSize = size;
+  function copyAndClear() {
+    navigator.clipboard.writeText(markdownInput);
+    markdownInput = "";
   }
 </script>
 
 <style>
-  .container {
+  .sidebar-toggle {
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .sidebar-toggle:hover {
+    transform: scale(1.1);
+  }
+
+  h1, h2 {
+    font-family: 'Helvetica Neue', sans-serif;
+  }
+
+  .prose :global(p) {
+    margin: 0.25em 0;
+  }
+
+  .prose-invert {
+    color: #ffffff;
+  }
+
+  .app-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    background-color: #1a1a1a;
+    color: white;
+    font-family: 'Helvetica Neue', sans-serif;
+    padding: 24px;
+  }
+
+  .content-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    background-color: #222;
+    border: 1px solid #333;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 20px;
+    border-bottom: 1px solid #333;
+    background-color: #2a2a2a;
+    font-size: 0.875rem;
+  }
+
+  .flex {
     display: flex;
     flex-direction: row;
-    gap: 1.5rem;
-    min-height: 0;
-    flex: 1;
+    height: calc(100% - 64px);
+    gap: 24px;
+    align-items: flex-start;
   }
 
-  textarea,
-  .preview {
+  aside {
+    padding: 24px;
+    border-right: 1px solid #333;
+    background-color: #1f1f1f;
+    box-sizing: border-box;
     flex: 1;
+    max-width: 280px;
+    border-radius: 0 12px 12px 0;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 12px;
+    background-color: #111;
+    border: 1px solid #444;
+    border-radius: 6px;
+    color: white;
     resize: vertical;
-    border: 1px solid #d1d5db; /* gray-300 */
-    border-radius: 0.375rem;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-    background: white;
-    color: #1f2937; /* gray-900 */
-    padding: 1rem;
-    min-height: 13rem; /* reduced by about one-third from 20rem */
-    font-family: 'Segoe UI', sans-serif, sans-serif;
-    overflow: auto;
+    min-height: 100px;
+    max-height: 400px;
+    font-family: 'Helvetica Neue', sans-serif;
+    box-sizing: border-box;
   }
 
-  h1, label, button, a {
-    font-family: 'Segoe UI', sans-serif, sans-serif;
+  textarea.small {
+    font-size: 12px;
+  }
+  textarea.medium {
+    font-size: 16px;
+  }
+  textarea.large {
+    font-size: 20px;
   }
 
   button {
+    margin-top: 16px;
+    background-color: #38bdf8;
+    color: black;
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: none;
+    font-weight: bold;
     cursor: pointer;
-    border-radius: 0.375rem;
-    border: 1px solid #2563eb; /* blue-600 */
-    background-color: white;
-    color: #2563eb;
-    padding: 0.25rem 0.75rem;
-    font-weight: 600;
-    transition: background-color 0.2s;
   }
 
   button:hover {
-    background-color: #eff6ff; /* blue-50 */
+    background-color: #0ea5e9;
   }
 
-  .font-size-buttons {
-    display: flex;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    align-items: center;
+  button[selected] {
+    background-color: #333;
+    color: #fff;
+    font-weight: bold;
   }
 
-  .font-size-buttons button {
-    border-color: #2563eb;
+  .preview {
+    margin-top: 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: break-word;
   }
 
-  .font-size-buttons button.active {
-    background-color: #2563eb;
-    color: white;
+  .markdown-favs ul {
+    padding-left: 20px;
+    color: #ccc;
+    font-size: 14px;
   }
 
-  .font-size-sm {
-    font-size: 1rem;
-  }
-
-  .font-size-base {
-    font-size: 1.2rem;
-  }
-
-  .font-size-lg {
-    font-size: 1.4rem;
-  }
-
-  .copy-button {
-    margin-top: 0.5rem;
-    margin-bottom: 1rem;
-    background-color: #2563eb;
-    color: white;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 0.375rem;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
-  }
-
-  .copy-button:hover {
-    background-color: #1d4ed8; /* blue-700 */
-  }
-
-  .live-preview-label {
-    margin-top: 1.5rem;
-    font-weight: 600;
-    font-size: 1.125rem;
-    color: #374151; /* gray-700 */
-  }
-
-  .preview-content {
-    max-width: none;
-  }
-
-  a {
-    color: #2563eb;
-    font-size: 0.875rem;
-    text-decoration: none;
-  }
-
-  a:hover {
-    text-decoration: underline;
+  .markdown-favs code {
+    background-color: #333;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #eee;
   }
 </style>
 
-<div style="min-height: 100vh; background-color: #f3f4f6; color: #111827; padding: 1.5rem; font-family: 'Segoe UI', sans-serif;">
-  <h1 style="font-size: 2.5rem; font-weight: 700; color: #2563eb; margin-bottom: 1.5rem;">📝 PromptDoc</h1>
-
-  <div class="font-size-buttons" aria-label="Font size controls">
-    <button
-      class="font-size-sm {fontSize === 'sm' ? 'active' : ''}"
-      on:click={() => setFontSize('sm')}
-      style="font-size: 1rem;"
-      aria-pressed={fontSize === 'sm'}
-      type="button"
-    >
-      Small
-    </button>
-    <button
-      class="font-size-base {fontSize === 'base' ? 'active' : ''}"
-      on:click={() => setFontSize('base')}
-      style="font-size: 1.2rem;"
-      aria-pressed={fontSize === 'base'}
-      type="button"
-    >
-      Medium
-    </button>
-    <button
-      class="font-size-lg {fontSize === 'lg' ? 'active' : ''}"
-      on:click={() => setFontSize('lg')}
-      style="font-size: 1.4rem;"
-      aria-pressed={fontSize === 'lg'}
-      type="button"
-    >
-      Large
-    </button>
-  </div>
-
-  <div class="container">
-    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
-      <label for="markdown-input" style="font-weight: 600; font-size: 1.125rem; color: #374151;">🧠 Write Your Prompt</label>
-      <textarea
-        id="markdown-input"
-        bind:value={markdown}
-        style="font-size: {fontSizes[fontSize]};"
-        placeholder="Start writing your prompt here using Markdown..."
-      ></textarea>
-      <button class="copy-button" on:click={copyAndClearMarkdown} type="button">
-  📋 Copy & Clear
-</button>
-    </div>
-
-    <div style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
-      <label class="live-preview-label" for="markdown-preview">📄 Live Preview</label>
-      <div
-        id="markdown-preview"
-        class="preview"
-        style="font-size: {fontSizes[fontSize]};"
+<div class="app-container">
+  <div class="content-wrapper">
+    <header>
+      <h1 class="text-3xl font-bold">PromptDoc</h1>
+      <button
+        class="sidebar-toggle text-sm text-neutral-400 hover:text-white"
+        on:click={() => showPreview = !showPreview}
+        title="Toggle Preview"
       >
-        <div class="preview-content">
-          {@html htmlPreview}
-        </div>
-      </div>
+        {showPreview ? 'Hide Preview' : 'Show Preview'}
+      </button>
+    </header>
+
+    <div class="flex">
+      <aside>
+        <div class="text-lg font-semibold mb-4">Markdown Favs</div>
+        <ul>
+          <li><code>**bold**</code></li>
+          <li><code>*italic*</code></li>
+          <li><code>***bold italic***</code></li>
+          <li>Complete list click <code>**here**</code></li>
+        </ul>
+
+        <div class="text-lg font-semibold mt-8 mb-2">Templates</div>
+        <ul class="text-sm text-neutral-400 italic">
+          <li>Coming soon...</li>
+        </ul>
+      </aside>
+
+      <main>
+        <section>
+          <h2 class="text-lg font-semibold mb-2">Compose Prompt</h2>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-sm">Font size:</span>
+            <button on:click={() => fontSize = 'small'} selected={fontSize === 'small'}>a</button>
+            <button on:click={() => fontSize = 'medium'} selected={fontSize === 'medium'}>A</button>
+            <button on:click={() => fontSize = 'large'} selected={fontSize === 'large'}>A+</button>
+          </div>
+          <textarea
+            bind:value={markdownInput}
+            placeholder="Write your prompt using markdown..."
+            class={fontSize}
+          ></textarea>
+          <button on:click={copyAndClear}>Copy Markdown & Clear</button>
+        </section>
+
+        {#if showPreview}
+          <section class="preview">
+            {@html marked(markdownInput)}
+          </section>
+        {/if}
+      </main>
     </div>
   </div>
 </div>
